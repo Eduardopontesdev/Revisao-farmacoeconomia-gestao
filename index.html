@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Farmacoeconomia - Quiz Interativo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef2f7;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 2rem 1rem;
+            color: #1a2c3e;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, #0b3b5f, #1b4f6e);
+            color: white;
+            padding: 1.8rem 2rem;
+            border-radius: 28px;
+            margin-bottom: 2rem;
+            box-shadow: 0 12px 20px -10px rgba(0,0,0,0.2);
+        }
+
+        .quiz-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .quiz-header h1:before {
+            content: "📋";
+            font-size: 2rem;
+        }
+
+        .quiz-header p {
+            margin-top: 12px;
+            font-size: 1rem;
+            opacity: 0.9;
+            border-left: 3px solid #7ab3c8;
+            padding-left: 16px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #ffffffd9;
+            backdrop-filter: blur(4px);
+            padding: 12px 20px;
+            border-radius: 60px;
+            margin-bottom: 28px;
+            color: #1e4663;
+            font-weight: 500;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .progress-badge {
+            background: #1b5e7a;
+            color: white;
+            padding: 5px 18px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid #e2edf2;
+        }
+
+        .question-header {
+            background: #f8fbfd;
+            padding: 1rem 1.8rem;
+            border-bottom: 2px solid #cbdde6;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-weight: 600;
+        }
+
+        .q-num {
+            background: #1f6392;
+            color: white;
+            border-radius: 40px;
+            padding: 4px 14px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .q-text {
+            font-size: 1.05rem;
+            color: #0a2f44;
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        .question-body {
+            padding: 1.5rem 1.8rem 1.2rem;
+        }
+
+        .options-area {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .opt-btn {
+            background: #f2f6f9;
+            border: 1px solid #cbdbe0;
+            border-radius: 60px;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            color: #1f3b4c;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: #e1edf5;
+            border-color: #6d9eb8;
+            transform: translateX(4px);
+        }
+
+        .opt-prefix {
+            font-weight: 700;
+            background: #cddee8;
+            min-width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+
+        .feedback {
+            background: #f9fafc;
+            border-radius: 24px;
+            padding: 16px 20px;
+            margin-top: 16px;
+            border-left: 6px solid #adb7c2;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #e0f2e9;
+            border-left-color: #2b7a4b;
+            color: #145c33;
+            display: block;
+        }
+
+        .feedback.wrong {
+            background: #ffe8e6;
+            border-left-color: #c7362b;
+            color: #911f15;
+            display: block;
+        }
+
+        .answer-badge {
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .justify-text {
+            line-height: 1.45;
+            margin-top: 8px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .reset-btn {
+            background: #1f6392;
+            border: none;
+            color: white;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .reset-btn:hover {
+            background: #0e4a6e;
+            transform: scale(0.98);
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #5b7f94;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .question-body {
+                padding: 1rem;
+            }
+            .q-text {
+                font-size: 0.95rem;
+            }
+            .quiz-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="quiz-header">
+        <h1>Farmacoeconomia & Gestão</h1>
+        <p>Questões baseadas na revisão oficial — Clique em qualquer alternativa para revelar a resposta correta com justificativa completa.</p>
+    </div>
+    <div class="stats">
+        <span>📌 Ciclo POCD · Análises econômicas · Legislação farmacêutica</span>
+        <span class="progress-badge" id="answeredCounter">0 / 25 respondidas</span>
+    </div>
+
+    <div id="quizContainer"></div>
+
+    <div style="display: flex; justify-content: center; margin: 20px 0;">
+        <button class="reset-btn" id="resetQuiz">⟳ Reiniciar quiz</button>
+    </div>
+    <footer>Fonte: Material de revisão — Farmacoeconomia, gestão, portarias e avaliação econômica em saúde</footer>
+</div>
+
+<script>
+    // ==============================================================
+    // TODAS AS 25 QUESTÕES TRANSCRITAS DO PDF
+    // ==============================================================
+    const questions = [
+        { id: 1, text: "No ciclo administrativo POCD aplicado ao gerenciamento de uma farmácia, a definição das metas de redução de perdas de medicamentos por vencimento e o estabelecimento de protocolos operacionais padrão (POPs) são atividades que pertencem a qual etapa?",
+          options: ["A) Planejamento", "B) Organização", "C) Direção", "D) Controle"],
+          answer: "A", justification: "O ciclo POCD (Planejar, Organizar, Dirigir, Controlar). Definir metas e estabelecer POPs são ações de planejamento estratégico e operacional, pois antecedem a execução e definem os objetivos e padrões." },
+        { id: 2, text: "Julgue a afirmativa: 'Na gestão farmacêutica, a etapa de Organização do ciclo POCD restringe-se exclusivamente ao arranjo físico e estocagem de caixas no almoxarifado, não possuindo relação com a divisão de responsabilidades da equipe técnica.'",
+          options: ["A) Verdadeiro (V)", "B) Falso (F)"],
+          answer: "B", justification: "Falso. A etapa de Organização envolve a alocação de recursos, definição de responsabilidades, hierarquia, fluxos de trabalho e também o arranjo físico. Não se restringe apenas à estocagem." },
+        { id: 3, text: "Quando um farmacêutico gestor atua ativamente motivando sua equipe de atendentes, promovendo treinamentos de atendimento humanizado e mediando conflitos internos na farmácia hospitalar, ele está exercendo predominantemente qual função do ciclo administrativo?",
+          options: ["A) Planejamento", "B) Organização", "C) Direção", "D) Controle"],
+          answer: "C", justification: "Direção envolve liderança, motivação, comunicação e gestão de pessoas. Treinar, motivar e mediar conflitos são ações típicas da função de dirigir." },
+        { id: 4, text: "O monitoramento sistemático de indicadores internos, como o número de erros de dispensação por mês e a verificação periódica de planilhas de temperatura de geladeiras de termolábeis, caracteriza qual etapa do ciclo POCD?",
+          options: ["A) Planejamento", "B) Direção", "C) Controle", "D) Organização"],
+          answer: "C", justification: "Controle envolve monitoramento, avaliação de desempenho, indicadores e ações corretivas. Acompanhar erros e temperaturas é função clássica de controle." },
+        { id: 5, text: "Julgue a afirmativa: 'O ciclo administrativo POCD funciona como um sistema dinâmico e interativo, o que significa que os resultados obtidos na etapa de Controle devem fornecer informações essenciais para alimentar e reajustar os Planejamentos futuros.'",
+          options: ["A) Verdadeiro (V)", "B) Falso (F)"],
+          answer: "A", justification: "Verdadeiro. O ciclo é contínuo e retroalimentado; o controle gera dados que realimentam o planejamento, permitindo ajustes e melhoria contínua." },
+        { id: 6, text: "Na gestão de negócios farmacêuticos, o gestor deve equilibrar sustentabilidade financeira com qualidade sanitária. Assinale a conduta administrativa CORRETA:",
+          options: ["A) A gestão deve focar na ética, na segurança do paciente e no cumprimento de normas regulatórias, integrando a sustentabilidade econômica à qualidade da assistência.",
+                    "B) A vertente comercial deve priorizar exclusivamente o lucro, minimizando gastos com exigências da vigilância sanitária.",
+                    "C) O planejamento estratégico deve ignorar o comportamento do mercado concorrente, focando apenas em rotinas burocráticas internas.",
+                    "D) A tomada de decisões gerenciais em saúde deve basear-se puramente no empirismo, dispensando dados estatísticos e científicos."],
+          answer: "A", justification: "A gestão ética e responsável integra a sustentabilidade econômica com a qualidade assistencial e normas sanitárias, garantindo segurança do paciente e viabilidade." },
+        { id: 7, text: "A Resolução nº 338/2004 do Conselho Nacional de Saúde conceitua a Assistência Farmacêutica. De acordo com essa normativa, qual é o insumo essencial que serve de base para esse conjunto de ações?",
+          options: ["A) O medicamento", "B) O equipamento médico-hospitalar", "C) O prontuário eletrônico", "D) A estrutura de alvenaria da farmácia"],
+          answer: "A", justification: "A Assistência Farmacêutica tem como foco central o medicamento como insumo essencial para ações de promoção, proteção e recuperação da saúde." },
+        { id: 8, text: "A Portaria nº 3.916/1998 (Política Nacional de Medicamentos) define diretrizes. O trecho que aborda o 'processo educativo dos usuários acerca dos riscos da automedicação, da interrupção e da troca da medicação prescrita' está diretamente relacionado a qual diretriz?",
+          options: ["A) Desenvolvimento científico e tecnológico", "B) Promoção do uso racional de medicamentos", "C) Regulamentação sanitária de medicamentos", "D) Reorientação da assistência farmacêutica"],
+          answer: "B", justification: "Educar os usuários para evitar automedicação e garantir adesão correta ao tratamento é essencial para o uso racional de medicamentos (URM)." },
+        { id: 9, text: "Julgue a afirmativa: 'A Economia em Saúde aplica conceitos econômicos para garantir a melhor alocação de recursos financeiros, que são reconhecidamente limitados, frente às necessidades de saúde de uma população que são virtualmente ilimitadas.'",
+          options: ["A) Verdadeiro (V)", "B) Falso (F)"],
+          answer: "A", justification: "Verdadeiro. A escassez de recursos versus necessidades ilimitadas é o cerne da economia em saúde, buscando alocação eficiente." },
+        { id: 10, text: "No campo das avaliações farmacoeconômicas, as despesas com compra direta de medicamentos, exames de imagem, diárias hospitalares e honorários profissionais são exemplos de quais tipos de custos?",
+          options: ["A) Custos indiretos", "B) Custos intangíveis", "C) Custos diretos", "D) Custos de oportunidade pura"],
+          answer: "C", justification: "Custos diretos são aqueles diretamente relacionados à assistência: medicamentos, exames, internação, honorários. Custos indiretos referem-se à perda de produtividade." },
+        { id: 11, text: "Um estudo identificou que a perda de produtividade de chefes de família decorrente de afastamentos temporários do emprego e aposentadorias precoces gerou grande prejuízo para a economia local. Essa perda de produtividade é classificada como:",
+          options: ["A) Custo direto não médico", "B) Custo indireto", "C) Custo intangível", "D) Custo fixo administrativo"],
+          answer: "B", justification: "Custos indiretos mensuram o impacto na produtividade, absenteísmo, afastamentos e aposentadoria precoce decorrentes da doença." },
+        { id: 12, text: "Em análises econômicas de saúde, como mensurar o sofrimento emocional, o isolamento social, o medo, a ansiedade e a dor física crônica experimentados por pacientes oncológicos? Esses impactos são mapeados como:",
+          options: ["A) Custos indiretos contratuais", "B) Custos diretos variáveis", "C) Custos intangíveis", "D) Custos marginais"],
+          answer: "C", justification: "Custos intangíveis representam dor, sofrimento, perda de qualidade de vida e aspectos emocionais, difíceis de monetizar." },
+        { id: 13, text: "Um hospital realizou uma Análise de Custo-Minimização (ACM) para comparar duas marcas de Omeprazol injetável (X e Y). Marca X: R$15,00/frasco, 2 frascos/dia por 5 dias. Marca Y: R$8,00/frasco, 3 frascos/dia por 5 dias. Qual marca deve ser selecionada?",
+          options: ["A) Marca Y, pois custo total (R$120,00) é inferior ao da Marca X (R$150,00).",
+                    "B) Marca X, pois exige menos frascos diários.",
+                    "C) Qualquer uma, pois mesmo impacto financeiro.",
+                    "D) Estudo anulado, pois ACM não permite posologias diferentes."],
+          answer: "A", justification: "Custo total X: 15*2*5 = R$150; Y: 8*3*5 = R$120. Como eficácia igual, escolhe-se a de menor custo total: Marca Y." },
+        { id: 14, text: "Comissão de Farmácia avalia dois tratamentos orais equivalentes em eficácia/segurança: Opção A: R$5,00/comprimido, 1 comprimido a cada 12h por 10 dias. Opção B: R$45,00/comprimido, 1 comprimido 1x/dia por 3 dias. Pela Análise de Custo-Minimização:",
+          options: ["A) Opção A: menor custo total (R$100,00) vs Opção B (R$135,00).",
+                    "B) Opção B é mais barata porque dura menos dias.",
+                    "C) Opção B tem custo total R$90,00.",
+                    "D) Ambas empatam em R$150,00."],
+          answer: "A", justification: "Opção A: 5 reais x 2 comp/dia x10dias = 100 reais. Opção B: 45 reais x 1 comp/dia x3dias = 135 reais. Logo A é mais econômica." },
+        { id: 15, text: "Qual metodologia de avaliação farmacoeconômica mede os efeitos das intervenções em unidades naturais ou clínicas (mmHg reduzidos, anos de vida salvos, percentual de cura)?",
+          options: ["A) Análise de Custo-Benefício (ACB)", "B) Análise de Custo-Efetividade (ACE)", "C) Análise de Custo-Utilidade (ACU)", "D) Análise de Custo-Minimização (ACM)"],
+          answer: "B", justification: "ACE mede desfechos em unidades clínicas naturais (ex: casos curados, pressão arterial controlada, anos de vida ganhos)." },
+        { id: 16, text: "Julgue: 'A Análise de Custo-Utilidade (ACU) diferencia-se da ACE por incorporar qualidade de vida, como QALY, indo além de anos de vida ganhos.'",
+          options: ["A) Verdadeiro (V)", "B) Falso (F)"],
+          answer: "A", justification: "Verdadeiro. ACU utiliza QALY (quality-adjusted life years) ou DALY, incorporando qualidade de vida relacionada à saúde." },
+        { id: 17, text: "Quando um estudo econômico expressa tanto custos de vacinação quanto benefícios (gastos médicos futuros evitados) exclusivamente em unidades monetárias (Reais, Dólares), qual modelo analítico?",
+          options: ["A) Análise de Custo-Efetividade", "B) Análise de Custo-Minimização", "C) Análise de Custo-Benefício", "D) Análise de Custo-Humanização"],
+          answer: "C", justification: "ACB converte todos os benefícios em valor monetário, permitindo comparar programas com desfechos distintos (ex: vacinação vs mamógrafos)." },
+        { id: 18, text: "Julgue: 'Embora a Análise de Custo-Benefício permita comparar programas de saúde de áreas distintas, ela sofre com dilemas éticos, pois exige atribuir valor monetário à vida humana.'",
+          options: ["A) Verdadeiro (V)", "B) Falso (F)"],
+          answer: "A", justification: "Verdadeiro. A monetarização da vida gera controvérsias éticas, mas é necessária na ACB para comparações amplas." },
+        { id: 19, text: "Historicamente, a fase caracterizada pelo surgimento da CLT no Brasil, onde o departamento de pessoal focou na obediência a normas estatais e controle burocrático, é chamada de:",
+          options: ["A) Fase Contábil", "B) Fase Legal", "C) Fase Tecnicista", "D) Fase Estratégica"],
+          answer: "B", justification: "Fase Legal (ou jurídica) do RH: ênfase no cumprimento da legislação trabalhista, controle de processos e registro formal." },
+        { id: 20, text: "Julgue: 'Na evolução histórica do RH, a Fase Estratégica consolidou a Gestão de Pessoas como elemento chave integrado ao planejamento de longo prazo, abandonando visão do trabalhador como mero custo.'",
+          options: ["A) Verdadeiro (V)", "B) Falso (F)"],
+          answer: "A", justification: "Verdadeiro. A fase estratégica valoriza o capital humano como diferencial competitivo e alinhado à estratégia organizacional." },
+        { id: 21, text: "O ciclo logístico da Assistência Farmacêutica: qual etapa consiste em estimar as quantidades ideais de medicamentos a comprar, utilizando dados epidemiológicos ou histórico de consumo?",
+          options: ["A) Seleção", "B) Programação", "C) Dispensação", "D) Armazenamento"],
+          answer: "B", justification: "Programação envolve cálculos de necessidades, definição de quantidades e periodicidade de compras com base em consumo e perfil epidemiológico." },
+        { id: 22, text: "A Relação Nacional de Medicamentos Essenciais (Rename) é uma estratégia do SUS. Assinale a característica CORRETA:",
+          options: ["A) Serve de base para estados e municípios formularem suas listas locais (Resme/Remume), respeitando descentralização.",
+                    "B) Foca unicamente em doenças raras de alto custo, ignorando atenção básica.",
+                    "C) É estática e imutável.",
+                    "D) Atua contra a economia do SUS."],
+          answer: "A", justification: "A Rename é norteadora para a gestão descentralizada; cada ente federativo pode elaborar suas listas respeitando as necessidades regionais." },
+        { id: 23, text: "Com base na Portaria nº 3.916/1998, compras e licitações de medicamentos no SUS e receitas médicas institucionais devem adotar qual nomenclatura?",
+          options: ["A) Nome comercial", "B) Denominação Comum Brasileira (DCB) ou denominação genérica", "C) Código internacional de patentes", "D) Nome fantasia"],
+          answer: "B", justification: "Para garantir segurança, rastreabilidade e uso racional, a DCB ou denominação genérica é obrigatória nas compras públicas e prescrições institucionais." },
+        { id: 24, text: "Portaria nº 344/1998: qual cor de Notificação de Receita e prazo para prescrição de medicamentos da Lista A (Entorpecentes, como Morfina)?",
+          options: ["A) Notificação Azul - 60 dias", "B) Receita de Controle Especial branca 2 vias - 30 dias", "C) Notificação Amarela (A) - até 30 dias", "D) Notificação Branca Modificada (C2) - 15 dias"],
+          answer: "C", justification: "Lista A (entorpecentes): Notificação de Receita tipo 'Amarela' (A), válida por 30 dias para tratamento." },
+        { id: 25, text: "Julgue: 'Medicamentos da lista C1 (antidepressivos) e C5 (anabolizantes) são dispensados com Receita de Controle Especial comum em duas vias brancas, sendo permitido prescrever mais de uma substância controlada na mesma folha.'",
+          options: ["A) Verdadeiro (V)", "B) Falso (F)"],
+          answer: "A", justification: "Verdadeiro. Conforme Portaria 344/98, para as listas C1 e C5 é utilizada a Receita de Controle Especial (2 vias brancas) e pode conter mais de um princípio ativo." }
+    ];
+
+    // Estado das respostas
+    let userAnswers = new Array(questions.length).fill(null);
+
+    // Elementos
+    const container = document.getElementById('quizContainer');
+    const answeredSpan = document.getElementById('answeredCounter');
+
+    function updateCounter() {
+        const answeredCount = userAnswers.filter(ans => ans !== null).length;
+        answeredSpan.innerText = `${answeredCount} / ${questions.length} respondidas`;
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        return text.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    function renderQuiz() {
+        if (!container) return;
+        container.innerHTML = '';
+
+        for (let idx = 0; idx < questions.length; idx++) {
+            const q = questions[idx];
+            const card = document.createElement('div');
+            card.className = 'question-card';
+
+            // Header
+            const header = document.createElement('div');
+            header.className = 'question-header';
+            header.innerHTML = '<span class="q-num">Questão ' + (idx + 1) + '</span>' +
+                               '<span class="q-text">' + escapeHtml(q.text) + '</span>';
+            
+            const body = document.createElement('div');
+            body.className = 'question-body';
+            
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options-area';
+            
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = 'feedback';
+            
+            // Criar botões
+            for (let optIdx = 0; optIdx < q.options.length; optIdx++) {
+                const opt = q.options[optIdx];
+                const letter = opt.charAt(0);
+                const optionText = opt.substring(3);
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn';
+                btn.innerHTML = '<span class="opt-prefix">' + letter + '</span><span>' + escapeHtml(optionText) + '</span>';
+                
+                const isAnswered = (userAnswers[idx] !== null);
+                btn.disabled = isAnswered;
+                
+                btn.addEventListener('click', (function(questionIdx, selectedLetter, correctAnswer, justificationText, feedbackEl, optsDiv) {
+                    return function() {
+                        if (userAnswers[questionIdx] !== null) return;
+                        
+                        userAnswers[questionIdx] = selectedLetter;
+                        const isAnswerCorrect = (selectedLetter === correctAnswer);
+                        
+                        feedbackEl.classList.remove('correct', 'wrong');
+                        if (isAnswerCorrect) {
+                            feedbackEl.classList.add('correct');
+                            feedbackEl.innerHTML = '<div class="answer-badge">✅ Resposta correta: ' + correctAnswer + '</div>' +
+                                                   '<div class="justify-text"><strong>Justificativa:</strong> ' + escapeHtml(justificationText) + '</div>';
+                        } else {
+                            feedbackEl.classList.add('wrong');
+                            feedbackEl.innerHTML = '<div class="answer-badge">❌ Resposta incorreta. Resposta correta: ' + correctAnswer + '</div>' +
+                                                   '<div class="justify-text"><strong>Justificativa:</strong> ' + escapeHtml(justificationText) + '</div>';
+                        }
+                        
+                        // Desabilitar todos os botões desta questão
+                        const btns = optsDiv.querySelectorAll('.opt-btn');
+                        for (let b of btns) b.disabled = true;
+                        
+                        updateCounter();
+                        
+                        // Scroll suave
+                        setTimeout(() => {
+                            feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }, 50);
+                    };
+                })(idx, letter, q.answer, q.justification, feedbackDiv, optionsDiv));
+                
+                optionsDiv.appendChild(btn);
+            }
+            
+            // Se já respondida, mostrar feedback persistente
+            if (userAnswers[idx] !== null) {
+                const isAnswerCorrect = (userAnswers[idx] === q.answer);
+                if (isAnswerCorrect) {
+                    feedbackDiv.classList.add('correct');
+                    feedbackDiv.innerHTML = '<div class="answer-badge">✅ Resposta correta: ' + q.answer + '</div>' +
+                                           '<div class="justify-text"><strong>Justificativa:</strong> ' + escapeHtml(q.justification) + '</div>';
+                } else {
+                    feedbackDiv.classList.add('wrong');
+                    feedbackDiv.innerHTML = '<div class="answer-badge">❌ Resposta incorreta. Resposta correta: ' + q.answer + '</div>' +
+                                           '<div class="justify-text"><strong>Justificativa:</strong> ' + escapeHtml(q.justification) + '</div>';
+                }
+            }
+            
+            body.appendChild(optionsDiv);
+            body.appendChild(feedbackDiv);
+            card.appendChild(header);
+            card.appendChild(body);
+            container.appendChild(card);
+        }
+        
+        updateCounter();
+    }
+
+    function resetQuiz() {
+        userAnswers = new Array(questions.length).fill(null);
+        renderQuiz();
+    }
+
+    // Inicializar
+    document.getElementById('resetQuiz').addEventListener('click', resetQuiz);
+    renderQuiz();
+</script>
+</body>
+</html>
